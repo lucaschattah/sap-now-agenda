@@ -1,0 +1,10 @@
+<mvc:View
+    controllerName="sapnow.controller.Pessoas"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <ScrollContainer id="scPessoas" horizontal="true" vertical="true" height="100%">
+        <core:HTML id="htmlGrid" content="&lt;div&gt;&lt;/div&gt;"/>
+    </ScrollContainer>
+</mvc:View>

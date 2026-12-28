@@ -1,0 +1,50 @@
+<mvc:View
+    controllerName="sapnow.controller.Editor"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+
+    <VBox class="sapUiMediumMargin">
+        <Toolbar>
+            <Title text="Editor de Agenda"/>
+            <ToolbarSpacer/>
+            <Select id="filterPerson" selectedKey="all" change=".onFilterChange">
+                <items>
+                    <core:Item xmlns:core="sap.ui.core" key="all" text="Todas as pessoas"/>
+                </items>
+            </Select>
+            <Button text="+ Novo Compromisso" type="Emphasized" press=".onNewAppointment"/>
+        </Toolbar>
+
+        <Table id="tblAppointments"
+            items="{agenda>/appointments}"
+            noDataText="Nenhum compromisso encontrado.">
+            <columns>
+                <Column><Text text="Pessoa"/></Column>
+                <Column><Text text="Título"/></Column>
+                <Column><Text text="Tipo"/></Column>
+                <Column><Text text="Dia"/></Column>
+                <Column><Text text="Início"/></Column>
+                <Column><Text text="Fim"/></Column>
+                <Column><Text text="Local"/></Column>
+                <Column><Text text="Ações"/></Column>
+            </columns>
+            <items>
+                <ColumnListItem>
+                    <cells>
+                        <Text text="{path: 'agenda>person_id', formatter: '.personName'}"/>
+                        <Text text="{agenda>title}"/>
+                        <Text text="{agenda>type}"/>
+                        <Text text="Dia {agenda>day}"/>
+                        <Text text="{path: 'agenda>start_time', formatter: '.formatter.timeStr'}"/>
+                        <Text text="{path: 'agenda>end_time', formatter: '.formatter.timeStr'}"/>
+                        <Text text="{agenda>location}"/>
+                        <HBox>
+                            <Button icon="sap-icon://edit"   type="Transparent" press=".onEditAppointment"/>
+                            <Button icon="sap-icon://delete" type="Transparent" press=".onDeleteAppointment"/>
+                        </HBox>
+                    </cells>
+                </ColumnListItem>
+            </items>
+        </Table>
+    </VBox>
+</mvc:View>

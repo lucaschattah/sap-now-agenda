@@ -1,0 +1,52 @@
+<mvc:View
+    controllerName="sapnow.controller.App"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    displayBlock="true">
+
+    <App id="rootApp">
+        <pages>
+            <Page id="mainPage" title="SAP Now Brazil 2026">
+                <subHeader>
+                    <Bar>
+                        <contentLeft>
+                            <Button id="btnNovoCompromisso" text="+ Novo Compromisso"
+                                    type="Emphasized" press=".onNovoCompromisso"/>
+                            <Button id="btnNovoKeynote" text="★ Keynote"
+                                    type="Ghost" press=".onNovoKeynote"/>
+                            <Button id="btnExport" text="⬇ Export"
+                                    type="Ghost" press=".onExport"/>
+                        </contentLeft>
+                        <contentMiddle>
+                            <SegmentedButton id="daySelector" selectionChange=".onDayChange">
+                                <items>
+                                    <SegmentedButtonItem key="1" text="Dia 1 — 09/09"/>
+                                    <SegmentedButtonItem key="2" text="Dia 2 — 10/09"/>
+                                </items>
+                            </SegmentedButton>
+                        </contentMiddle>
+                        <contentRight>
+                            <Label text="Zoom"/>
+                            <Slider id="zoomSlider" min="60" max="150" value="100" width="120px"
+                                    liveChange=".onZoomChange"/>
+                        </contentRight>
+                    </Bar>
+                </subHeader>
+                <content>
+                    <IconTabBar id="mainTabBar" select=".onTabSelect" expandable="false">
+                        <items>
+                            <IconTabFilter text="Pessoas" key="pessoas"/>
+                            <IconTabFilter text="Salas (MR / EB)" key="salas"/>
+                            <IconTabFilter text="Relatório MR" key="relatorio"/>
+                        </items>
+                        <content>
+                            <mvc:XMLView id="viewPessoas" viewName="sapnow.view.Pessoas"/>
+                            <mvc:XMLView id="viewSalas"   viewName="sapnow.view.Salas"     visible="false"/>
+                            <mvc:XMLView id="viewRelatorio" viewName="sapnow.view.Relatorio" visible="false"/>
+                        </content>
+                    </IconTabBar>
+                </content>
+            </Page>
+        </pages>
+    </App>
+</mvc:View>

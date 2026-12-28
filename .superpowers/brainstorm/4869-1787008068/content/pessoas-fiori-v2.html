@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Now — Agenda</title>
+<style>
+  /* ── SAP Fiori Horizon tokens ── */
+  :root {
+    --sapBackgroundColor: #f5f6f7;
+    --sapBaseColor: #ffffff;
+    --sapShellColor: #fff;
+    --sapShell_BorderColor: #d9d9d9;
+    --sapButton_BorderColor: #bcc3ca;
+    --sapButton_Emphasized_Background: #0070f2;
+    --sapButton_Emphasized_TextColor: #fff;
+    --sapButton_TextColor: #0064d9;
+    --sapTitleColor: #131e29;
+    --sapContent_LabelColor: #6a6d70;
+    --sapPositiveColor: #256f3a;
+    --sapCriticalColor: #e76500;
+    --sapInformativeColor: #0070f2;
+    --sapNeutralColor: #5b738b;
+    --sapContent_Shadow0: 0 0 0.125rem 0 rgba(34,53,72,0.2), 0 0.125rem 0.25rem 0 rgba(34,53,72,0.2);
+
+    /* SAP brand blues */
+    --sap-blue-7:  #0070f2;
+    --sap-blue-10: #002a86;
+    --sap-blue-11: #00144a;
+
+    /* appointment colors (Fiori semantic palette) */
+    --appt-meeting-bg:   #eafae9; --appt-meeting-border: #256f3a; --appt-meeting-text: #0f3d18;
+    --appt-session-bg:   #fef7e0; --appt-session-border: #e76500; --appt-session-text: #4a2200;
+    --appt-internal-bg:  #e8f4ff; --appt-internal-border: #0070f2; --appt-internal-text: #00244d;
+    --appt-other-bg:     #f2f2f2; --appt-other-border: #8c9ba5;  --appt-other-text: #3d3d3d;
+
+    /* layout */
+    --slot-h: 36px;
+    --time-col-w: 52px;
+    --person-col-w: 130px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "72", "72full", "SAP-icons", Arial, sans-serif;
+    font-size: 0.875rem;
+    background: var(--sapBackgroundColor);
+    color: var(--sapTitleColor);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Shell bar (SAP ShellBar pattern) ── */
+  .shell-bar {
+    background: var(--sap-blue-11);
+    color: #fff;
+    padding: 0 1rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+    box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.25);
+    z-index: 100;
+  }
+  .shell-title { font-size: 0.9375rem; font-weight: 600; color: #fff; }
+  .shell-bar .spacer { flex: 1; }
+
+  /* ── Toolbar (Fiori Toolbar pattern) ── */
+  .toolbar {
+    background: var(--sapBaseColor);
+    border-bottom: 1px solid var(--sapShell_BorderColor);
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    box-shadow: 0 0.0625rem 0.125rem rgba(34,53,72,0.05);
+  }
+  .toolbar .separator { width: 1px; height: 1.5rem; background: var(--sapShell_BorderColor); margin: 0 4px; }
+
+  /* SAP SegmentedButton look */
+  .seg-btn-group { display: flex; border: 1px solid var(--sapButton_BorderColor); border-radius: 0.5rem; overflow: hidden; }
+  .seg-btn {
+    padding: 0 1rem;
+    height: 2rem;
+    border: none;
+    background: var(--sapBaseColor);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    color: var(--sapButton_TextColor);
+    cursor: pointer;
+    border-right: 1px solid var(--sapButton_BorderColor);
+    transition: background 150ms;
+    white-space: nowrap;
+  }
+  .seg-btn:last-child { border-right: none; }
+  .seg-btn.active {
+    background: var(--sapButton_Emphasized_Background);
+    color: var(--sapButton_Emphasized_TextColor);
+    font-weight: 600;
+  }
+  .seg-btn:hover:not(.active) { background: #f0f7ff; }
+
+  /* SAP Button */
+  .sap-btn {
+    padding: 0 0.875rem;
+    height: 2rem;
+    border: 1px solid var(--sapButton_BorderColor);
+    border-radius: 0.5rem;
+    background: var(--sapBaseColor);
+    font-family: inherit;
+    font-size: 0.8125rem;
+    color: var(--sapButton_TextColor);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: background 150ms, box-shadow 150ms;
+    white-space: nowrap;
+  }
+  .sap-btn:hover { background: #f0f7ff; box-shadow: 0 0 0 0.0625rem #0070f2 inset; }
+  .sap-btn.primary {
+    background: var(--sapButton_Emphasized_Background);
+    color: #fff;
+    border-color: var(--sapButton_Emphasized_Background);
+    font-weight: 600;
+  }
+  .sap-btn.primary:hover { background: #0057d6; }
+
+  /* Zoom slider area */
+  .zoom-wrap { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; color: var(--sapContent_LabelColor); }
+  .zoom-slider {
+    -webkit-appearance: none;
+    width: 100px;
+    height: 4px;
+    border-radius: 2px;
+    background: #d9d9d9;
+    outline: none;
+    cursor: pointer;
+  }
+  .zoom-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #0070f2;
+    cursor: pointer;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px #0070f2;
+  }
+
+  /* ── Tab bar (IconTabBar pattern) ── */
+  .tab-bar {
+    background: var(--sapBaseColor);
+    border-bottom: 1px solid var(--sapShell_BorderColor);
+    display: flex;
+    padding: 0 1rem;
+    gap: 0;
+    flex-shrink: 0;
+  }
+  .tab-item {
+    padding: 0.625rem 1.25rem;
+    border: none; border-bottom: 2px solid transparent;
+    background: none;
+    font-family: inherit; font-size: 0.875rem;
+    color: var(--sapContent_LabelColor);
+    cursor: pointer;
+    transition: all 150ms;
+  }
+  .tab-item.active { color: #0070f2; border-bottom-color: #0070f2; font-weight: 600; }
+  .tab-item:hover:not(.active) { color: var(--sapTitleColor); background: var(--sapBackgroundColor); }
+
+  /* ── Grid area ── */
+  .grid-wrap {
+    flex: 1;
+    overflow: auto;
+    background: var(--sapBackgroundColor);
+  }
+
+  .grid-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: var(--sapBaseColor);
+  }
+
+  /* ── Group header ── */
+  .th-group {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-align: center;
+    padding: 5px 4px;
+    color: #fff;
+    border-right: 2px solid #fff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .th-group.sse  { background: var(--sap-blue-10); }
+  .th-group.sde  { background: #0057a8; }
+  .th-group.exec { background: #354a5e; }
+  .th-group-empty {
+    background: var(--sapBackgroundColor);
+    border-right: 1px solid var(--sapShell_BorderColor);
+    position: sticky; top: 0; left: 0; z-index: 30;
+  }
+
+  /* ── Person header ── */
+  .th-person {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 5px 4px;
+    background: #f0f4f9;
+    color: #0057a8;
+    border-right: 1px solid #dde4ec;
+    border-bottom: 2px solid #bcc8d8;
+    position: sticky;
+    top: 26px;
+    z-index: 19;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .th-person.last-in-group { border-right: 2px solid #bcc8d8; }
+  .th-person-empty {
+    background: var(--sapBackgroundColor);
+    position: sticky; top: 26px; left: 0; z-index: 29;
+    border-right: 1px solid var(--sapShell_BorderColor);
+    border-bottom: 2px solid #bcc8d8;
+  }
+
+  /* ── Time cells ── */
+  .td-time {
+    font-size: 0.6875rem;
+    color: var(--sapContent_LabelColor);
+    text-align: right;
+    padding: 0 0.5rem 0 0;
+    vertical-align: top;
+    padding-top: 3px;
+    background: var(--sapBackgroundColor);
+    border-right: 1px solid var(--sapShell_BorderColor);
+    height: var(--slot-h);
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    white-space: nowrap;
+    border-bottom: 1px solid transparent;
+  }
+  .td-time.hour {
+    font-weight: 700;
+    font-size: 0.75rem;
+    color: var(--sapTitleColor);
+    border-bottom: 1px solid #d2d8df;
+  }
+
+  /* ── Slot cells ── */
+  .td-slot {
+    height: var(--slot-h);
+    border-right: 1px solid #eeeff0;
+    border-bottom: 1px solid #f5f5f5;
+    vertical-align: top;
+    padding: 1px;
+    cursor: pointer;
+    position: relative;
+    transition: background 80ms;
+  }
+  .td-slot:hover { background: #f0f7ff; }
+  .td-slot.hour { border-bottom: 1px solid #dde4ec; }
+  .td-slot.last-in-group { border-right: 2px solid #bcc8d8; }
+
+  /* new-appt hint */
+  .new-hint {
+    position: absolute;
+    inset: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 80ms;
+  }
+  .new-hint span {
+    background: #0070f2;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 0.75rem;
+    white-space: nowrap;
+  }
+  .td-slot:hover .new-hint { opacity: 1; }
+
+  /* ── Appointment blocks ── */
+  .appt {
+    position: absolute;
+    left: 2px; right: 2px; top: 1px;
+    border-radius: 0.375rem;
+    padding: 3px 6px;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow: hidden;
+    cursor: pointer;
+    border-left: 3px solid;
+    box-shadow: 0 1px 2px rgba(34,53,72,0.1);
+    transition: box-shadow 120ms, opacity 120ms;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .appt:hover { box-shadow: 0 2px 8px rgba(34,53,72,0.22); opacity: .92; }
+  .appt .appt-time { font-size: 0.5625rem; font-weight: 400; opacity: .75; white-space: nowrap; }
+  .appt .appt-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .appt.meeting  { background: var(--appt-meeting-bg);  border-left-color: var(--appt-meeting-border);  color: var(--appt-meeting-text); }
+  .appt.session  { background: var(--appt-session-bg);  border-left-color: var(--appt-session-border);  color: var(--appt-session-text); }
+  .appt.internal { background: var(--appt-internal-bg); border-left-color: var(--appt-internal-border); color: var(--appt-internal-text); }
+  .appt.other    { background: var(--appt-other-bg);    border-left-color: var(--appt-other-border);    color: var(--appt-other-text); }
+
+  /* ── Legend bar ── */
+  .legend-bar {
+    background: var(--sapBaseColor);
+    border-top: 1px solid var(--sapShell_BorderColor);
+    padding: 0.375rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+    font-size: 0.75rem;
+  }
+  .leg { display: flex; align-items: center; gap: 5px; color: var(--sapContent_LabelColor); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 0.1875rem; flex-shrink: 0; }
+  .leg-hint { margin-left: auto; color: #0070f2; font-size: 0.6875rem; }
+</style>
+</head>
+<body>
+
+<!-- Shell Bar -->
+<div class="shell-bar">
+  <svg style="height:28px;width:57px;flex-shrink:0" viewBox="0 0 412.38 204" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><linearGradient id="sap-lg" x1="206.19" x2="206.19" y2="204" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#00b8f1"/><stop offset=".02" stop-color="#01b6f0"/><stop offset=".31" stop-color="#0d90d9"/><stop offset=".58" stop-color="#1775c8"/><stop offset=".82" stop-color="#1c65bf"/><stop offset="1" stop-color="#1e5fbb"/></linearGradient></defs><polyline fill="url(#sap-lg)" fill-rule="evenodd" points="0 204 208.41 204 412.38 0 0 0 0 204"/><path fill="#fff" fill-rule="evenodd" d="M244.73,38.36l-40.6,0v96.52L168.67,38.33H133.51l-30.27,80.72C100,98.7,79,91.67,62.4,86.4,51.46,82.89,39.85,77.72,40,72c.09-4.68,6.23-9,18.38-8.38,8.17.43,15.37,1.09,29.71,8l14.1-24.55C89.06,40.42,71,36.21,56.17,36.19h-.09c-17.28,0-31.68,5.6-40.6,14.83A34.23,34.23,0,0,0,5.77,74.7C5.54,87.15,10.11,96,19.71,103c8.1,5.94,18.46,9.79,27.6,12.62,11.27,3.49,20.47,6.53,20.36,13A9.57,9.57,0,0,1,65,135c-2.81,2.9-7.13,4-13.09,4.1-11.49.24-20-1.56-33.61-9.59L5.77,154.42a93.77,93.77,0,0,0,46,12.22l2.11,0c14.24-.25,25.74-4.31,34.92-11.71.53-.41,1-.84,1.49-1.28L86.17,164.5H123l6.19-18.82a67.46,67.46,0,0,0,21.68,3.43,68.33,68.33,0,0,0,21.16-3.25l6,18.64h60.14v-39h13.11c31.71,0,50.46-16.15,50.46-43.2C301.74,52.19,283.52,38.36,244.73,38.36ZM150.91,121a36.93,36.93,0,0,1-13-2.28l12.87-40.59H151l12.65,40.71A38.5,38.5,0,0,1,150.91,121Zm96.2-23.33h-8.94V64.91h8.94c11.93,0,21.44,4,21.44,16.14,0,12.6-9.51,16.57-21.44,16.57"/></svg>
+  <span class="shell-title">SAP Now Brazil 2026</span>
+</div>
+
+<!-- Toolbar -->
+<div class="toolbar">
+  <div class="seg-btn-group" id="daySelector">
+    <button class="seg-btn active" data-day="1">Dia 1 — 09/09</button>
+    <button class="seg-btn" data-day="2">Dia 2 — 10/09</button>
+  </div>
+  <div class="separator"></div>
+  <div class="zoom-wrap">
+    <span>🔍</span>
+    <input type="range" class="zoom-slider" id="zoomSlider" min="60" max="160" value="100" step="5">
+    <span id="zoomLabel">100%</span>
+  </div>
+</div>
+
+<!-- Tab Bar -->
+<div class="tab-bar">
+  <button class="tab-item active">Pessoas</button>
+  <button class="tab-item">Salas (MR / EB)</button>
+</div>
+
+<!-- Grid -->
+<div class="grid-wrap" id="gridWrap">
+  <table class="grid-table" id="gridTable">
+    <colgroup id="colgroup"></colgroup>
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<!-- Legend -->
+<div class="legend-bar">
+  <span class="leg"><span class="leg-dot" style="background:#eafae9;border:1.5px solid #256f3a"></span>Meeting</span>
+  <span class="leg"><span class="leg-dot" style="background:#fef7e0;border:1.5px solid #e76500"></span>Sessão</span>
+  <span class="leg"><span class="leg-dot" style="background:#e8f4ff;border:1.5px solid #0070f2"></span>Interno</span>
+  <span class="leg"><span class="leg-dot" style="background:#f2f2f2;border:1.5px solid #8c9ba5"></span>Outro</span>
+  <span class="leg-hint">✦ clique em célula vazia para criar &nbsp;·&nbsp; clique em compromisso para editar</span>
+</div>
+
+<script>
+// ── Data ──
+const GROUPS = [
+  { name: "SSE", cls: "sse", people: ["Edson T.","Henrique T.","Joao S.","Leonardo D.","Marcos M.","Rafael G."] },
+  { name: "SDE", cls: "sde", people: ["Mariana L.","Munique B.","Sean B.","Nicolas P.","Tomas H."] },
+  { name: "Exec. Sponsors", cls: "exec", people: ["Christian G.","Oscar R.","Ricardo H.","Tonatiuh B."] }
+];
+const ALL_PEOPLE = GROUPS.flatMap(g => g.people);
+const N = ALL_PEOPLE.length; // 15
+
+const SLOTS = [];
+for (let h = 9; h <= 20; h++) {
+  SLOTS.push(`${String(h).padStart(2,'0')}:00`);
+  if (h < 20) SLOTS.push(`${String(h).padStart(2,'0')}:30`);
+}
+
+// Group separator person indices (last person index of each group except last)
+const GROUP_ENDS = new Set();
+let idx = 0;
+GROUPS.forEach((g, gi) => { idx += g.people.length; if (gi < GROUPS.length-1) GROUP_ENDS.add(idx-1); });
+
+// Sample appointments [personIndex, slotIndex, spanSlots, title, type]
+const APPTS = [
+  [0,  2, 2, "Meeting SAP HQ",    "meeting"],
+  [0,  8, 4, "Keynote Demo",       "session"],
+  [1,  0, 3, "Workshop SPICED",    "internal"],
+  [1, 10, 2, "1:1 Cliente",        "meeting"],
+  [2,  4, 6, "Sessão BTM",         "session"],
+  [3,  1, 2, "Prep deck",          "internal"],
+  [3,  6, 3, "Expert Bar EB-04",   "meeting"],
+  [4,  0, 8, "LeanIX Track",       "session"],
+  [5,  3, 2, "Reunião equipe",      "internal"],
+  [5,  7, 4, "Demo Signavio",       "session"],
+  [6,  2, 4, "Synapse Track",       "session"],
+  [6,  8, 2, "MR-03 Meeting",       "meeting"],
+  [7,  0, 2, "Kick-off SDE",        "internal"],
+  [7,  6, 5, "Customer Workshop",   "session"],
+  [8,  4, 3, "Cliente call",        "meeting"],
+  [9,  1, 6, "Tricentis Track",     "session"],
+  [10, 2, 2, "Sync Ricardo",        "internal"],
+  [11, 0, 3, "Exec briefing",       "meeting"],
+  [11, 7, 4, "Keynote stage",       "session"],
+  [12, 2, 2, "Sponsor meeting",     "meeting"],
+  [13, 4, 6, "Customer story",      "session"],
+  [14, 0, 2, "Board prep",          "internal"],
+  [14, 8, 3, "Closing ceremony",    "meeting"],
+];
+
+// Build slot map
+const apptMap = Array.from({length: N}, () => ({}));
+APPTS.forEach(([p, si, span, title, type]) => {
+  apptMap[p][si] = { si, span, title, type };
+  for (let i = si+1; i < si+span; i++) apptMap[p][i] = 'covered';
+});
+
+// ── Render ──
+const TIME_W = 52, BASE_COL = 130;
+
+function buildTable(colW) {
+  const cg = document.getElementById('colgroup');
+  const thead = document.getElementById('thead');
+  const tbody = document.getElementById('tbody');
+  cg.innerHTML = thead.innerHTML = tbody.innerHTML = '';
+
+  // Colgroup
+  const addCol = (w) => { const c = document.createElement('col'); c.style.width = w + 'px'; cg.appendChild(c); };
+  addCol(TIME_W);
+  ALL_PEOPLE.forEach(() => addCol(colW));
+
+  // Group header row
+  const trG = document.createElement('tr');
+  const thEmpty1 = document.createElement('th');
+  thEmpty1.className = 'th-group-empty';
+  thEmpty1.style.width = TIME_W + 'px';
+  trG.appendChild(thEmpty1);
+  GROUPS.forEach(g => {
+    const th = document.createElement('th');
+    th.className = `th-group ${g.cls}`;
+    th.colSpan = g.people.length;
+    th.textContent = g.name;
+    trG.appendChild(th);
+  });
+  thead.appendChild(trG);
+
+  // Person header row
+  const trP = document.createElement('tr');
+  const thEmpty2 = document.createElement('th');
+  thEmpty2.className = 'th-person-empty';
+  trP.appendChild(thEmpty2);
+  ALL_PEOPLE.forEach((name, i) => {
+    const th = document.createElement('th');
+    th.className = 'th-person' + (GROUP_ENDS.has(i) ? ' last-in-group' : '');
+    th.textContent = name;
+    th.title = name;
+    trP.appendChild(th);
+  });
+  thead.appendChild(trP);
+
+  // Slot rows
+  const slotH = Math.round(36 * (colW / BASE_COL));
+  document.documentElement.style.setProperty('--slot-h', slotH + 'px');
+
+  SLOTS.forEach((slot, si) => {
+    const isHour = slot.endsWith(':00');
+    const tr = document.createElement('tr');
+
+    const tdT = document.createElement('td');
+    tdT.className = 'td-time' + (isHour ? ' hour' : '');
+    tdT.textContent = isHour ? slot : '·';
+    tr.appendChild(tdT);
+
+    for (let p = 0; p < N; p++) {
+      const cell = apptMap[p][si];
+      if (cell === 'covered') continue;
+      const td = document.createElement('td');
+      td.className = 'td-slot' + (isHour ? ' hour' : '') + (GROUP_ENDS.has(p) ? ' last-in-group' : '');
+      td.style.position = 'relative';
+
+      if (cell) {
+        td.rowSpan = cell.span;
+        const h = slotH * cell.span - 3;
+        const div = document.createElement('div');
+        div.className = `appt ${cell.type}`;
+        div.style.height = h + 'px';
+        if (h > 28) {
+          const t = document.createElement('span');
+          t.className = 'appt-time';
+          t.textContent = slot + (cell.span > 2 ? ' – ' + SLOTS[Math.min(si + cell.span, SLOTS.length-1)] : '');
+          div.appendChild(t);
+        }
+        const title = document.createElement('span');
+        title.className = 'appt-title';
+        title.textContent = cell.title;
+        div.appendChild(title);
+        div.title = cell.title;
+        div.onclick = e => { e.stopPropagation(); alert('Editar: ' + cell.title); };
+        td.appendChild(div);
+      } else {
+        const hint = document.createElement('div');
+        hint.className = 'new-hint';
+        hint.innerHTML = '<span>+ novo</span>';
+        td.appendChild(hint);
+        td.onclick = () => alert('Criar às ' + slot + ' — ' + ALL_PEOPLE[p]);
+      }
+      tr.appendChild(td);
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Zoom ──
+const slider = document.getElementById('zoomSlider');
+const label  = document.getElementById('zoomLabel');
+let zoom = 100;
+
+function applyZoom(z) {
+  zoom = z;
+  label.textContent = z + '%';
+  const colW = Math.round(BASE_COL * z / 100);
+  buildTable(colW);
+}
+
+slider.addEventListener('input', () => applyZoom(parseInt(slider.value)));
+
+// Initial render
+applyZoom(100);
+</script>
+</body>
+</html>

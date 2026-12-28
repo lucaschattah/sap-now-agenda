@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAP Now — Agenda Pessoas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "72", "72full", Arial, sans-serif;
+    font-size: 14px;
+    background: #f5f6f7;
+    color: #1d2d3e;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Top bar ── */
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #d9d9d9;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .topbar h1 { font-size: 16px; font-weight: 700; color: #1d2d3e; }
+  .day-btn {
+    padding: 4px 14px;
+    border-radius: 4px;
+    border: 1px solid #d9d9d9;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    color: #1d2d3e;
+    transition: background 150ms;
+  }
+  .day-btn.active {
+    background: #0070f2;
+    border-color: #0070f2;
+    color: #fff;
+    font-weight: 600;
+  }
+  .day-btn:hover:not(.active) { background: #f0f7ff; }
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    margin-left: auto;
+  }
+  .tab {
+    padding: 6px 18px;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    color: #6a6d70;
+    border-bottom: 2px solid transparent;
+    transition: all 150ms;
+  }
+  .tab.active { color: #0070f2; border-bottom-color: #0070f2; font-weight: 600; }
+  .tab:hover:not(.active) { color: #1d2d3e; background: #f5f6f7; }
+
+  /* ── Grid container ── */
+  .grid-wrap {
+    flex: 1;
+    overflow: auto;
+    padding: 0;
+    position: relative;
+  }
+
+  /* ── Sticky header table ── */
+  .grid-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    background: #fff;
+    min-width: max-content;
+  }
+
+  /* Time column */
+  .col-time { width: 52px; }
+  /* Person columns */
+  .col-person { width: 120px; min-width: 100px; }
+
+  /* ── Group header row ── */
+  .th-group {
+    background: #004375;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    padding: 4px 0;
+    letter-spacing: 0.5px;
+    border-right: 2px solid #fff;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .th-group.sse  { background: #004375; }
+  .th-group.sde  { background: #0057a8; }
+  .th-group.exec { background: #354a5e; }
+  .th-group-time {
+    background: #f5f6f7;
+    position: sticky;
+    top: 0;
+    z-index: 11;
+    border-right: 1px solid #d9d9d9;
+  }
+
+  /* ── Person name row ── */
+  .th-person {
+    background: #f0f7ff;
+    color: #0057a8;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    padding: 5px 4px;
+    border-right: 1px solid #e0e0e0;
+    border-bottom: 1px solid #c0c8d0;
+    position: sticky;
+    top: 28px;
+    z-index: 9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .th-person-time {
+    background: #f5f6f7;
+    position: sticky;
+    top: 28px;
+    z-index: 10;
+    border-right: 1px solid #d9d9d9;
+    border-bottom: 1px solid #c0c8d0;
+  }
+
+  /* ── Time cells ── */
+  .td-time {
+    font-size: 10px;
+    color: #8c8c8c;
+    text-align: right;
+    padding: 0 6px;
+    vertical-align: top;
+    padding-top: 2px;
+    background: #fafafa;
+    border-right: 1px solid #d9d9d9;
+    height: 32px;
+    border-bottom: 1px solid #f0f0f0;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  .td-time.hour { font-weight: 600; color: #444; border-bottom: 1px solid #d9d9d9; }
+
+  /* ── Slot cells ── */
+  .td-slot {
+    height: 32px;
+    border-right: 1px solid #efefef;
+    border-bottom: 1px solid #f5f5f5;
+    vertical-align: top;
+    padding: 1px 2px;
+    cursor: pointer;
+    transition: background 100ms;
+    position: relative;
+  }
+  .td-slot:hover { background: #f0f7ff; }
+  .td-slot.hour-boundary { border-bottom: 1px solid #dde2e8; }
+  /* Group separator */
+  .td-slot.group-sep { border-right: 2px solid #c0c8d0; }
+
+  /* ── Appointment block ── */
+  .appt {
+    border-radius: 3px;
+    padding: 2px 5px;
+    font-size: 10px;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    border-left: 3px solid;
+    line-height: 1.3;
+    position: absolute;
+    left: 2px; right: 2px; top: 1px;
+    z-index: 2;
+    transition: opacity 100ms, box-shadow 100ms;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  }
+  .appt:hover { opacity: .88; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+
+  .appt.meeting  { background: #d4f0d5; border-left-color: #198038; color: #0f401d; }
+  .appt.session  { background: #fff3cd; border-left-color: #e67e00; color: #3d2000; }
+  .appt.internal { background: #d1ecf1; border-left-color: #0070f2; color: #00244d; }
+  .appt.other    { background: #ebebeb; border-left-color: #8c8c8c; color: #3d3d3d; }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex;
+    gap: 12px;
+    padding: 6px 16px;
+    background: #fff;
+    border-top: 1px solid #e8e8e8;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* ── New-appt hint ── */
+  .hint-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    background: #0070f2;
+    color: #fff;
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 10px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 100ms;
+  }
+  .td-slot:hover .hint-badge { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <h1>SAP Now Brazil 2026 — Agenda</h1>
+  <button class="day-btn active">Dia 1 — 09/09</button>
+  <button class="day-btn">Dia 2 — 10/09</button>
+  <div class="tab-bar">
+    <button class="tab active">Pessoas</button>
+    <button class="tab">Salas (MR / EB)</button>
+  </div>
+</div>
+
+<!-- Grid -->
+<div class="grid-wrap">
+<table class="grid-table">
+<colgroup>
+  <col class="col-time">
+  <!-- SSE: 6 people -->
+  <col class="col-person"><col class="col-person"><col class="col-person">
+  <col class="col-person"><col class="col-person"><col class="col-person">
+  <!-- SDE: 5 people -->
+  <col class="col-person"><col class="col-person"><col class="col-person">
+  <col class="col-person"><col class="col-person">
+  <!-- Exec: 4 people -->
+  <col class="col-person"><col class="col-person"><col class="col-person"><col class="col-person">
+</colgroup>
+
+<thead>
+  <!-- Row 1: group headers -->
+  <tr>
+    <th class="th-group-time"></th>
+    <th class="th-group sse" colspan="6">SSE</th>
+    <th class="th-group sde" colspan="5">SDE</th>
+    <th class="th-group exec" colspan="4">Exec. Sponsors</th>
+  </tr>
+  <!-- Row 2: person names -->
+  <tr>
+    <th class="th-person-time"></th>
+    <th class="th-person">Edson T.</th>
+    <th class="th-person">Henrique T.</th>
+    <th class="th-person">Joao S.</th>
+    <th class="th-person">Leonardo D.</th>
+    <th class="th-person">Marcos M.</th>
+    <th class="th-person" style="border-right:2px solid #c0c8d0">Rafael G.</th>
+    <th class="th-person">Mariana L.</th>
+    <th class="th-person">Munique B.</th>
+    <th class="th-person">Sean B.</th>
+    <th class="th-person">Nicolas P.</th>
+    <th class="th-person" style="border-right:2px solid #c0c8d0">Tomas H.</th>
+    <th class="th-person">Christian G.</th>
+    <th class="th-person">Oscar R.</th>
+    <th class="th-person">Ricardo H.</th>
+    <th class="th-person">Tonatiuh B.</th>
+  </tr>
+</thead>
+
+<tbody id="tbody">
+</tbody>
+</table>
+</div>
+
+<!-- Legend -->
+<div class="legend">
+  <span class="legend-item"><span class="legend-dot" style="background:#d4f0d5;border-left:3px solid #198038"></span>Meeting</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#fff3cd;border-left:3px solid #e67e00"></span>Sessão</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#d1ecf1;border-left:3px solid #0070f2"></span>Interno</span>
+  <span class="legend-item"><span class="legend-dot" style="background:#ebebeb;border-left:3px solid #8c8c8c"></span>Outro</span>
+  <span class="legend-item" style="margin-left:auto;color:#0070f2;font-size:10px">
+    ✦ clique em célula vazia para criar · clique em bloco para editar
+  </span>
+</div>
+
+<script>
+// ── Generate time slots 09:00–20:00 every 30 min ──
+const SLOTS = [];
+for (let h = 9; h <= 20; h++) {
+  SLOTS.push(`${String(h).padStart(2,'0')}:00`);
+  if (h < 20) SLOTS.push(`${String(h).padStart(2,'0')}:30`);
+}
+
+// ── Sample appointments for demo ──
+// person index (0-14), slot index, span (in slots), title, type
+const APPTS = [
+  { p: 0, si: 2,  span: 2, title: "Meeting SAP HQ",   type: "meeting" },
+  { p: 0, si: 8,  span: 4, title: "Keynote Demo",      type: "session" },
+  { p: 1, si: 0,  span: 3, title: "Workshop SPICED",   type: "internal" },
+  { p: 1, si: 10, span: 2, title: "1:1 Cliente",       type: "meeting" },
+  { p: 2, si: 4,  span: 6, title: "Sessão BTM Track",  type: "session" },
+  { p: 3, si: 1,  span: 2, title: "Prep deck",         type: "internal" },
+  { p: 3, si: 6,  span: 3, title: "Expert Bar",        type: "meeting" },
+  { p: 4, si: 0,  span: 8, title: "All-day session",   type: "session" },
+  { p: 5, si: 3,  span: 2, title: "Reunião equipe",    type: "internal" },
+  { p: 6, si: 2,  span: 4, title: "Demo Signavio",     type: "session" },
+  { p: 6, si: 8,  span: 2, title: "Meeting EB-05",     type: "meeting" },
+  { p: 7, si: 0,  span: 2, title: "Kick-off",          type: "internal" },
+  { p: 7, si: 6,  span: 5, title: "LeanIX Workshop",   type: "session" },
+  { p: 8, si: 4,  span: 3, title: "Cliente call",      type: "meeting" },
+  { p: 9, si: 1,  span: 6, title: "Tricentis Track",   type: "session" },
+  { p:10, si: 2,  span: 2, title: "Sync Ricardo",      type: "internal" },
+  { p:11, si: 0,  span: 3, title: "Exec briefing",     type: "meeting" },
+  { p:11, si: 7,  span: 4, title: "Keynote stage",     type: "session" },
+  { p:12, si: 2,  span: 2, title: "Sponsor meeting",   type: "meeting" },
+  { p:13, si: 4,  span: 6, title: "Customer story",    type: "session" },
+  { p:14, si: 0,  span: 2, title: "Board prep",        type: "internal" },
+  { p:14, si: 8,  span: 3, title: "Closing ceremony",  type: "meeting" },
+];
+
+// Build per-person slot map
+const N_PEOPLE = 15;
+const apptMap = Array.from({length: N_PEOPLE}, () => ({}));
+APPTS.forEach(a => {
+  apptMap[a.p][a.si] = a;
+  for (let i = a.si+1; i < a.si+a.span; i++) apptMap[a.p][i] = 'covered';
+});
+
+// Group separator after person 5 (idx) and 10
+const GROUP_SEP = new Set([5, 10]);
+
+// Render tbody
+const tbody = document.getElementById('tbody');
+SLOTS.forEach((slot, si) => {
+  const isHour = slot.endsWith(':00');
+  const tr = document.createElement('tr');
+
+  // Time cell
+  const tdTime = document.createElement('td');
+  tdTime.className = 'td-time' + (isHour ? ' hour' : '');
+  tdTime.textContent = isHour ? slot : '';
+  tr.appendChild(tdTime);
+
+  // Person cells
+  for (let p = 0; p < N_PEOPLE; p++) {
+    const cell = apptMap[p][si];
+    if (cell === 'covered') continue;
+
+    const td = document.createElement('td');
+    td.className = 'td-slot' + (isHour ? ' hour-boundary' : '') + (GROUP_SEP.has(p) ? ' group-sep' : '');
+    td.style.position = 'relative';
+
+    if (cell) {
+      td.rowSpan = cell.span;
+      const div = document.createElement('div');
+      div.className = `appt ${cell.type}`;
+      div.style.height = `${cell.span * 32 - 4}px`;
+      div.title = cell.title;
+      div.textContent = cell.title;
+      div.onclick = (e) => { e.stopPropagation(); alert(`Editar: ${cell.title}`); };
+      td.appendChild(div);
+    } else {
+      // Empty cell — hint on hover
+      const hint = document.createElement('span');
+      hint.className = 'hint-badge';
+      hint.textContent = '+ novo';
+      td.appendChild(hint);
+      td.onclick = () => alert(`Criar compromisso às ${slot} para pessoa ${p+1}`);
+    }
+
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+});
+</script>
+
+</body>
+</html>

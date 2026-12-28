@@ -1,0 +1,11 @@
+applications:
+  - name: sap-now-agenda
+    memory: 256M
+    instances: 1
+    buildpacks:
+      - python_buildpack
+    services:
+      - sap-now-db
+    env:
+      FLASK_ENV: production
+      FLASK_APP: app.py

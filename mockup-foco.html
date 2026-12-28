@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<title>Mockup — Modo Foco (Colunas Minimizadas)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f5f6f7;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+
+/* TOOLBAR */
+.toolbar{background:#fff;border-bottom:1px solid #d9d9d9;padding:0 16px;height:52px;display:flex;align-items:center;gap:10px;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.toolbar-title{font-size:.875rem;font-weight:700;color:#131e29;white-space:nowrap}
+.sep{width:1px;height:28px;background:#e0e0e0;flex-shrink:0}
+.filter-label{font-size:.6875rem;color:#6a6d70;white-space:nowrap}
+.chips{display:flex;gap:5px;align-items:center}
+.chip{padding:3px 11px;border-radius:1rem;font-size:.6875rem;font-weight:600;cursor:pointer;border:1.5px solid transparent;transition:all 100ms;white-space:nowrap;user-select:none}
+.chip.todos  {background:#f0f4f9;border-color:#bcc3ca;color:#354a5e}
+.chip.todos.active{background:#354a5e;border-color:#354a5e;color:#fff}
+.chip.g-sse  {background:#e8eeff;border-color:#002a86;color:#002a86}.chip.g-sse.active{background:#002a86;color:#fff}
+.chip.g-sde  {background:#e0f0ff;border-color:#0057a8;color:#0057a8}.chip.g-sde.active{background:#0057a8;color:#fff}
+.chip.g-sol  {background:#e6f5ec;border-color:#107e3e;color:#107e3e}.chip.g-sol.active{background:#107e3e;color:#fff}
+.chip.g-csm  {background:#fff3e0;border-color:#c57600;color:#c57600}.chip.g-csm.active{background:#c57600;color:#fff}
+.chip.g-exec {background:#eef1f3;border-color:#354a5e;color:#354a5e}.chip.g-exec.active{background:#354a5e;color:#fff}
+.badge{background:#0070f2;color:#fff;font-size:.5625rem;font-weight:700;border-radius:1rem;padding:1px 7px;margin-left:2px}
+.tip{font-size:.625rem;color:#8c9ba5;margin-left:auto;white-space:nowrap}
+.tip kbd{background:#f0f0f0;border:1px solid #ccc;border-radius:3px;padding:1px 4px;font-size:.5625rem}
+
+/* GRID */
+.grid-scroll{flex:1;overflow:auto;position:relative}
+table{border-collapse:collapse;table-layout:fixed;background:#fff;font-family:'Segoe UI',Arial,sans-serif}
+
+/* Headers — linha 1: grupos */
+.th-corner-1{background:#f5f6f7;border-right:1px solid #d9d9d9;position:sticky;top:0;left:0;z-index:30;height:24px}
+.th-group{font-size:.6875rem;font-weight:700;letter-spacing:.04em;text-align:center;padding:3px 4px;color:#fff;border-right:2px solid #fff;position:sticky;top:0;z-index:20;height:24px}
+.th-group.sse-h{background:#002a86}.th-group.sde-h{background:#0057a8}
+.th-group.sol-h{background:#107e3e}.th-group.csm-h{background:#c57600}
+.th-group.exec-h{background:#354a5e}
+
+/* Headers — linha 2: nomes */
+.th-corner-2{background:#f5f6f7;position:sticky;top:24px;left:0;z-index:29;border-right:1px solid #d9d9d9;border-bottom:2px solid #bcc8d8;width:52px}
+
+/* Coluna EXPANDIDA */
+.th-person{font-size:.6875rem;font-weight:600;text-align:center;padding:5px 3px;background:#f0f4f9;color:#0057a8;border-right:1px solid #dde4ec;border-bottom:2px solid #bcc8d8;position:sticky;top:24px;z-index:19;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;user-select:none;transition:background 100ms,width 200ms}
+.th-person:hover{background:#dbeeff}
+.th-person.focused{background:#0070f2;color:#fff;border-bottom-color:#004fb3}
+.th-person.focused:hover{background:#0057d6}
+
+/* Coluna MINIMIZADA */
+.th-person.mini{
+  width:26px!important;padding:6px 2px;
+  background:#f5f6f7;color:#aaa;
+  border-right:1px solid #e0e0e0;
+  font-size:.5625rem;
+  writing-mode:vertical-rl;
+  text-orientation:mixed;
+  transform:rotate(180deg);
+  overflow:visible;white-space:nowrap;
+  cursor:pointer;
+}
+.th-person.mini:hover{background:#e8f4ff;color:#0070f2}
+
+/* Time column */
+.td-time{font-size:.6875rem;font-weight:700;color:#131e29;text-align:right;padding:0 7px 0 0;padding-top:3px;vertical-align:top;background:#f5f6f7;border-right:1px solid #d9d9d9;height:72px;position:sticky;left:0;z-index:10;white-space:nowrap;border-bottom:1px solid #d2d8df;min-width:52px}
+
+/* Células EXPANDIDAS */
+.td-hour{height:72px;border-right:1px solid #eee;border-bottom:1px solid #dde4ec;vertical-align:top;position:relative;transition:width 200ms}
+.td-hour:not(.mini-cell):hover{background:#f7fbff;cursor:pointer}
+.td-hour.last-g{border-right:2px solid #bcc8d8}
+
+/* Células MINIMIZADAS */
+.td-hour.mini-cell{
+  background:#fafafa;
+  cursor:pointer;
+  border-right:1px solid #ebebeb;
+  overflow:hidden;
+}
+.td-hour.mini-cell:hover{background:#e8f4ff}
+.mini-appt-dot{
+  width:6px;height:6px;border-radius:50%;
+  margin:3px auto;display:block;
+}
+
+/* Appointments */
+.appt{position:absolute;left:2px;right:2px;border-radius:4px;padding:2px 5px;font-size:.5625rem;font-weight:600;overflow:hidden;border-left:3px solid;box-shadow:0 1px 2px rgba(0,0,0,.1);line-height:1.4}
+.appt.mr {background:#f3e8ff;border-left-color:#8f3fbf;color:#3b0070}
+.appt.mtg{background:#eafae9;border-left-color:#256f3a;color:#0f3d18}
+.appt.int{background:#e8f4ff;border-left-color:#0070f2;color:#00244d}
+
+.legend{background:#fff;border-top:1px solid #d9d9d9;padding:5px 14px;font-size:.625rem;color:#6a6d70;flex-shrink:0;display:flex;gap:16px;align-items:center}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span class="toolbar-title">SAP Now Brazil 2026</span>
+  <div class="sep"></div>
+  <span class="filter-label">Focar em:</span>
+  <div class="chips" id="chips">
+    <span class="chip todos active" data-g="all">Todos</span>
+    <span class="chip g-sse"  data-g="SSE">SSE</span>
+    <span class="chip g-sde"  data-g="SDE">SDE</span>
+    <span class="chip g-sol"  data-g="Solution Adv.">Solution Adv.</span>
+    <span class="chip g-csm"  data-g="CSM">CSM</span>
+    <span class="chip g-exec" data-g="Exec. Sponsors">Exec.</span>
+    <span class="badge" id="badge" style="display:none"></span>
+  </div>
+  <div class="sep"></div>
+  <span class="tip">Clique numa coluna → foca só ela &nbsp;·&nbsp; Clique nas minimizadas para adicionar &nbsp;·&nbsp; Clique na focada para remover &nbsp;·&nbsp; <kbd>Todos</kbd> reseta</span>
+</div>
+
+<div class="grid-scroll">
+  <table id="grid"></table>
+</div>
+
+<div class="legend">
+  <b>Como funciona:</b>
+  <span>🔵 Coluna expandida = conteúdo visível &nbsp;·&nbsp; 🔘 Coluna minimizada = só iniciais laterais, clique para expandir</span>
+  <span>· 🟣 Meeting Room &nbsp; 🟢 Meeting &nbsp; 🔵 Interno</span>
+</div>
+
+<script>
+const GROUPS = [
+  {name:"SSE",           cls:"sse-h",  members:["Edson T.","Henrique T.","Joao S.","Leonardo D.","Marcos M.","Rafael G."]},
+  {name:"SDE",           cls:"sde-h",  members:["Mariana L.","Munique B.","Sean B."]},
+  {name:"Solution Adv.", cls:"sol-h",  members:["Nicolas P.","Renan M.","Tomas H."]},
+  {name:"CSM",           cls:"csm-h",  members:["Matheus V.","Giovana P.","Leonardo C.","Samara F.","Maira V."]},
+  {name:"Exec. Sponsors",cls:"exec-h", members:["Christian G.","Oscar R.","Ricardo H.","Tonatiuh B."]},
+];
+const ALL = GROUPS.flatMap(g => g.members.map(n=>({name:n,group:g.name})));
+const HOURS = Array.from({length:11},(_,i)=>{const h=9+i;return(h<10?"0":"")+h+":00"});
+
+const APPTS = [
+  ["Marcos M.",   10,1,   "mr", "Boticário MR"],
+  ["Marcos M.",   14,0.5, "mtg","Sync time"],
+  ["Joao S.",     11,1,   "mr", "TOTVS MR"],
+  ["Joao S.",     15,1,   "mr", "Itaú MR"],
+  ["Henrique T.", 10,0.5, "mtg","Follow-up"],
+  ["Leonardo D.", 13,1,   "int","Alinhamento"],
+  ["Mariana L.",  11,1,   "mr", "Embraer MR"],
+  ["Sean B.",     13,1,   "int","Alinhamento"],
+  ["Munique B.",  10,1,   "mtg","Demo BTP"],
+  ["Nicolas P.",  10,1.5, "mr", "Ambev MR"],
+  ["Renan M.",    14,1,   "mr", "Votorantim MR"],
+  ["Matheus V.",  11,1,   "mtg","QBR Cliente"],
+  ["Giovana P.",  14,1,   "mr", "Vale MR"],
+  ["Leonardo C.", 10,0.5, "int","1:1"],
+  ["Samara F.",   12,1,   "mtg","Check-in"],
+  ["Maira V.",    15,0.5, "int","Follow-up"],
+  ["Christian G.",11,1,   "mr", "Exec Briefing"],
+  ["Ricardo H.",  14,1,   "mr", "C-Level MR"],
+  ["Tonatiuh B.", 10,0.5, "mtg","Strategy"],
+];
+
+function apptsByHour(){
+  const map={};
+  APPTS.forEach(([name,sh,dur,type,title])=>{
+    if(!map[name])map[name]={};
+    const hi=Math.floor(sh)-9;
+    if(!map[name][hi])map[name][hi]=[];
+    map[name][hi].push({sh,dur,type,title});
+  });
+  return map;
+}
+
+// Estado: Set de nomes EXPANDIDOS (resto = mini)
+let expanded = new Set(ALL.map(p=>p.name));
+
+const COL_EXP=130, COL_MIN=26, TIME_W=52;
+
+function render(){
+  const apptMap = apptsByHour();
+  const grid = document.getElementById("grid");
+  const allNames = ALL.map(p=>p.name);
+
+  // Calcular largura total
+  let totalW = TIME_W;
+  ALL.forEach(p=>{ totalW += expanded.has(p.name) ? COL_EXP : COL_MIN; });
+
+  let html=`<colgroup><col style="width:${TIME_W}px">`;
+  ALL.forEach(p=>{ html+=`<col style="width:${expanded.has(p.name)?COL_EXP:COL_MIN}px">`; });
+  html+=`</colgroup><thead>`;
+
+  // ── Linha 1: grupos (colspan sempre = total do grupo) ──
+  html+=`<tr><th class="th-corner-1"></th>`;
+  GROUPS.forEach(g=>{
+    html+=`<th class="th-group ${g.cls}" colspan="${g.members.length}">${g.name}</th>`;
+  });
+  html+=`</tr>`;
+
+  // ── Linha 2: nomes ──
+  html+=`<tr><th class="th-corner-2"></th>`;
+  ALL.forEach(p=>{
+    const isExp = expanded.has(p.name);
+    // Initials: first name only (before the space)
+    const firstName = p.name.split(" ")[0];
+    if(isExp){
+      html+=`<th class="th-person focused" data-name="${p.name}" title="Clique para minimizar">${p.name}</th>`;
+    } else {
+      html+=`<th class="th-person mini" data-name="${p.name}" title="Clique para expandir: ${p.name}">${firstName}</th>`;
+    }
+  });
+  html+=`</tr></thead><tbody>`;
+
+  // Detectar última coluna de cada grupo para borda
+  const lastInGroup=new Set();
+  GROUPS.forEach(g=>lastInGroup.add(g.members[g.members.length-1]));
+
+  // ── Linhas de horas ──
+  HOURS.forEach((hour,hi)=>{
+    html+=`<tr><td class="td-time">${hour}</td>`;
+    ALL.forEach(p=>{
+      const isExp=expanded.has(p.name);
+      const last=lastInGroup.has(p.name);
+      const appts=(apptMap[p.name]||{})[hi]||[];
+
+      if(isExp){
+        let inner="";
+        appts.forEach(a=>{
+          const frac=a.sh-Math.floor(a.sh);
+          const top=Math.round(frac*72);
+          const h=Math.max(14,Math.round(a.dur*72));
+          inner+=`<div class="appt ${a.type}" style="top:${top}px;height:${h}px">${a.title}</div>`;
+        });
+        html+=`<td class="td-hour${last?" last-g":""}" style="height:72px;overflow:visible" data-name="${p.name}">${inner}</td>`;
+      } else {
+        // Mini: apenas dots coloridos para indicar que tem algo
+        let dots="";
+        appts.forEach(a=>{
+          const colors={mr:"#8f3fbf",mtg:"#256f3a",int:"#0070f2"};
+          dots+=`<span class="mini-appt-dot" style="background:${colors[a.type]||'#aaa'}"></span>`;
+        });
+        html+=`<td class="td-hour mini-cell${last?" last-g":""}" style="height:72px;vertical-align:top;padding-top:6px" data-name="${p.name}">${dots}</td>`;
+      }
+    });
+    html+=`</tr>`;
+  });
+
+  html+=`</tbody>`;
+  grid.innerHTML=html;
+  grid.style.width=totalW+"px";
+
+  // Click nos headers (expandir/minimizar)
+  grid.querySelectorAll(".th-person").forEach(th=>{
+    th.addEventListener("click",()=>{
+      const name=th.dataset.name;
+      const allExp = expanded.size===ALL.length;
+
+      if(allExp){
+        // Todos abertos → primeiro clique: foca só esse, minimiza todos os outros
+        expanded=new Set([name]);
+      } else if(expanded.has(name)){
+        // Já está expandido em modo foco → minimiza ele
+        if(expanded.size===1){
+          // Era o único → volta todos
+          expanded=new Set(ALL.map(p=>p.name));
+        } else {
+          expanded.delete(name);
+        }
+      } else {
+        // Estava minimizado → adiciona ao foco
+        expanded.add(name);
+      }
+      updateChips();
+      render();
+    });
+  });
+
+  // Click nas células minimizadas → expandir
+  grid.querySelectorAll(".td-hour.mini-cell").forEach(td=>{
+    td.addEventListener("click",()=>{
+      const name=td.dataset.name;
+      if(name) { expanded.add(name); updateChips(); render(); }
+    });
+  });
+}
+
+function updateChips(){
+  const allExp = expanded.size===ALL.length;
+  document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));
+  const badge=document.getElementById("badge");
+  if(allExp){
+    document.querySelector(".chip.todos").classList.add("active");
+    badge.style.display="none";
+  } else {
+    badge.textContent=expanded.size+" expandidas";
+    badge.style.display="inline";
+    GROUPS.forEach(g=>{
+      const allIn=g.members.every(n=>expanded.has(n));
+      const noneOther=ALL.filter(p=>!g.members.includes(p.name)).every(p=>!expanded.has(p));
+      if(allIn&&noneOther){
+        const chip=document.querySelector(`.chip[data-g="${g.name}"]`);
+        if(chip) chip.classList.add("active");
+      }
+    });
+  }
+}
+
+document.querySelectorAll(".chip[data-g]").forEach(chip=>{
+  chip.addEventListener("click",()=>{
+    const g=chip.dataset.g;
+    if(g==="all"){
+      expanded=new Set(ALL.map(p=>p.name));
+    } else {
+      const group=GROUPS.find(gr=>gr.name===g);
+      if(!group) return;
+      const allGroupExp=group.members.every(n=>expanded.has(n));
+      const onlyGroup=expanded.size===group.members.length&&allGroupExp;
+      if(onlyGroup){
+        // Toggle back: era só esse grupo → volta todos
+        expanded=new Set(ALL.map(p=>p.name));
+      } else {
+        // Focar no grupo: expande só ele
+        expanded=new Set(group.members);
+      }
+    }
+    updateChips();
+    render();
+  });
+});
+
+render();
+updateChips();
+</script>
+</body>
+</html>

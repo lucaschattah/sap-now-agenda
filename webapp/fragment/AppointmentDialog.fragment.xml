@@ -1,0 +1,83 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout.form">
+
+    <Dialog id="apptDialog" title="{dialog>/title}" contentWidth="420px">
+        <content>
+            <l:SimpleForm editable="true" layout="ResponsiveGridLayout">
+                <l:content>
+
+                    <Label text="Cargo"/>
+                    <Select id="selRoleGroup" change=".onRoleGroupChange">
+                        <items>
+                            <core:Item key="" text="Todos"/>
+                            <core:Item key="SSE" text="SSE"/>
+                            <core:Item key="SDE" text="SDE"/>
+                            <core:Item key="Solution Adv." text="Solution Adv."/>
+                            <core:Item key="Exec. Sponsors" text="Exec. Sponsors"/>
+                        </items>
+                    </Select>
+
+                    <Label text="Pessoa(s) *"/>
+                    <MultiComboBox id="mcbPersons" selectedKeys="{dialog>/person_ids}"
+                        items="{path: 'dialog>/filteredPeople', templateShareable: false}">
+                        <items>
+                            <core:ListItem key="{dialog>id}" text="{dialog>name}"/>
+                        </items>
+                    </MultiComboBox>
+
+                    <Label text="Título *"/>
+                    <Input id="inputTitle" value="{dialog>/title_field}" placeholder="Ex: Reunião Petrobras"/>
+
+                    <Label text="Tipo"/>
+                    <Select id="selType" selectedKey="{dialog>/type}" change=".onTypeChange">
+                        <items>
+                            <core:Item key="meeting" text="Meeting (cliente)"/>
+                            <core:Item key="session" text="Sessão do evento"/>
+                            <core:Item key="internal" text="Interno"/>
+                            <core:Item key="other" text="Outro"/>
+                        </items>
+                    </Select>
+
+                    <Label text="Local" visible="{dialog>/showLocationToggle}"/>
+                    <SegmentedButton id="segLocation" selectedKey="{dialog>/location}"
+                        visible="{dialog>/showLocationToggle}">
+                        <items>
+                            <SegmentedButtonItem key="Meeting Room" text="Meeting Room"/>
+                            <SegmentedButtonItem key="Expert Bar"   text="Expert Bar"/>
+                            <SegmentedButtonItem key=""             text="Sem local"/>
+                        </items>
+                    </SegmentedButton>
+
+                    <Label text="Local" visible="{dialog>/showLocationInput}"/>
+                    <Input id="inputLocation" value="{dialog>/location}"
+                        visible="{dialog>/showLocationInput}"
+                        placeholder="Ex: MR-204, EB-101"/>
+
+                    <Label text="Dia"/>
+                    <SegmentedButton id="segDay" selectedKey="{dialog>/day}">
+                        <items>
+                            <SegmentedButtonItem key="1" text="Dia 1 — 09/09"/>
+                            <SegmentedButtonItem key="2" text="Dia 2 — 10/09"/>
+                        </items>
+                    </SegmentedButton>
+
+                    <Label text="Início *"/>
+                    <TimePicker id="tpStart" value="{dialog>/start_time}" valueFormat="HH:mm" displayFormat="HH:mm"/>
+
+                    <Label text="Fim *"/>
+                    <TimePicker id="tpEnd" value="{dialog>/end_time}" valueFormat="HH:mm" displayFormat="HH:mm"/>
+
+                    <Label text="Notas"/>
+                    <TextArea id="inputNotes" value="{dialog>/notes}" rows="3"/>
+
+                </l:content>
+            </l:SimpleForm>
+        </content>
+        <buttons>
+            <Button text="Salvar" type="Emphasized" press=".onSaveAppointment"/>
+            <Button text="Cancelar" press=".onCancelDialog"/>
+        </buttons>
+    </Dialog>
+</core:FragmentDefinition>
