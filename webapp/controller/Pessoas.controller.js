@@ -122,7 +122,7 @@ sap.ui.define([
         // Overlay + popover
         "#sapNowOverlay{position:fixed;inset:0;z-index:999;pointer-events:none}",
         "#sapNowOverlay.open{pointer-events:all}",
-        "#sapNowPopover{position:fixed;background:var(--sapBaseColor);border:1px solid var(--sapShell_BorderColor);border-radius:.5rem;box-shadow:0 .5rem 1.5rem rgba(34,53,72,.22),0 .125rem .25rem rgba(34,53,72,.12);width:320px;z-index:1000;display:none;flex-direction:column;overflow:hidden;animation:sapnow-pop-in 160ms cubic-bezier(0,0,.5,1)}",
+        "#sapNowPopover{position:fixed;background:var(--sapBaseColor);border:1px solid var(--sapShell_BorderColor);border-radius:.5rem;box-shadow:0 .5rem 1.5rem rgba(34,53,72,.22),0 .125rem .25rem rgba(34,53,72,.12);width:392px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);z-index:1000;display:none;flex-direction:column;overflow:hidden;animation:sapnow-pop-in 160ms cubic-bezier(0,0,.5,1)}",
         "#sapNowPopover.open{display:flex}",
         "@keyframes sapnow-pop-in{from{opacity:0;transform:scale(.95) translateY(-4px)}to{opacity:1;transform:none}}",
         "#sapNowPopover::before{content:'';position:absolute;width:12px;height:12px;background:var(--sapBaseColor);border:1px solid var(--sapShell_BorderColor);transform:rotate(45deg);z-index:-1}",
@@ -133,7 +133,9 @@ sap.ui.define([
         ".pop-subtitle{font-size:.75rem;color:var(--sapContent_LabelColor);margin-top:1px}",
         ".pop-close{background:none;border:none;cursor:pointer;font-size:1.125rem;color:var(--sapContent_LabelColor);line-height:1;padding:2px 4px;border-radius:.25rem}",
         ".pop-close:hover{background:#e8e8e8}",
-        ".pop-body{padding:.75rem .875rem;display:flex;flex-direction:column;gap:.625rem}",
+        ".pop-body{padding:.75rem .875rem;display:flex;flex-direction:column;gap:.625rem;overflow-y:auto;min-height:0}",
+        ".pop-body>*,.pop-header,.pop-footer{flex-shrink:0}",
+        ".pop-footer .sn-btn{padding:0 .625rem;white-space:nowrap}",
         ".pop-field{display:flex;flex-direction:column;gap:.25rem}",
         ".pop-label{font-size:.75rem;font-weight:600;color:var(--sapContent_LabelColor)}",
         ".pop-input{height:2.25rem;padding:0 .625rem;border:1px solid var(--sapButton_BorderColor);border-radius:.375rem;font-family:inherit;font-size:.8125rem;color:var(--sapTitleColor);background:#fff;transition:border-color 150ms,box-shadow 150ms}",
@@ -825,6 +827,10 @@ sap.ui.define([
                 "<div class='pop-footer' id='snPopFooter'></div>"
             ].join("");
             document.body.appendChild(pop);
+            // O conteúdo cresce conforme o tipo escolhido: reposiciona para caber na tela
+            var reposition = function() { that._placePopover(); };
+            if (window.ResizeObserver) new ResizeObserver(reposition).observe(pop);
+            window.addEventListener("resize", reposition);
 
             document.getElementById("snPopClose").addEventListener("click", function() { that._closePopover(); });
         },
@@ -858,35 +864,41 @@ sap.ui.define([
             });
         },
 
-        _openPopoverAt: function(anchorEl, isCreate) {
+        _openPopoverAt: function(anchorEl) {
+            this._popAnchorRect = anchorEl.getBoundingClientRect();
+            document.getElementById("sapNowPopover").className = "popover open";
+            this._placePopover();
+            document.getElementById("sapNowOverlay").classList.add("open");
+        },
+
+        // Abaixo do item se couber, senão acima, senão encostado na borda da tela
+        _placePopover: function() {
             var pop = document.getElementById("sapNowPopover");
-            var overlay = document.getElementById("sapNowOverlay");
-            var rect = anchorEl.getBoundingClientRect();
-            var vw = window.innerWidth, vh = window.innerHeight;
-            var POP_W = 320, POP_H = isCreate ? 360 : 240;
+            var rect = this._popAnchorRect;
+            if (!pop || !rect || !pop.classList.contains("open")) return;
+            var GAP = 8, vw = window.innerWidth, vh = window.innerHeight;
+            var w = pop.offsetWidth, h = pop.offsetHeight;
 
-            var top, arrowCls;
-            if (rect.bottom + POP_H + 12 < vh) {
-                top = rect.bottom + 8;
-                arrowCls = "arrow-top";
+            var top, arrowCls = "";
+            if (rect.bottom + GAP + h <= vh - GAP) {
+                top = rect.bottom + GAP;
+                arrowCls = " arrow-top";
+            } else if (rect.top - GAP - h >= GAP) {
+                top = rect.top - GAP - h;
+                arrowCls = " arrow-bottom";
             } else {
-                top = rect.top - POP_H - 8;
-                arrowCls = "arrow-bottom";
+                top = Math.max(GAP, vh - h - GAP);
             }
-            var left = rect.left + rect.width / 2 - POP_W / 2;
-            left = Math.max(8, Math.min(left, vw - POP_W - 8));
-
-            var arrowLeft = (rect.left + rect.width / 2) - left;
+            var center = rect.left + rect.width / 2;
+            var left = Math.max(GAP, Math.min(center - w / 2, vw - w - GAP));
             pop.style.left = left + "px";
             pop.style.top  = top  + "px";
-            pop.className  = "popover open " + arrowCls;
+            pop.className  = "popover open" + arrowCls;
 
             var styleEl = document.getElementById("snArrowStyle") || document.createElement("style");
             styleEl.id = "snArrowStyle";
-            styleEl.textContent = "#sapNowPopover::before { left: " + arrowLeft + "px !important; margin-left: 0 !important; }";
+            styleEl.textContent = "#sapNowPopover::before { left: " + (center - left) + "px !important; margin-left: 0 !important; }";
             if (!styleEl.parentNode) document.head.appendChild(styleEl);
-
-            overlay.classList.add("open");
         },
 
         _closePopover: function() {
@@ -895,6 +907,7 @@ sap.ui.define([
             if (pop) pop.className = "popover";
             if (overlay) overlay.classList.remove("open");
             this._pendingCreate = null;
+            this._popEditing = null;
             this._popSapTags = [];
         },
 
@@ -903,6 +916,14 @@ sap.ui.define([
         _slotOptions: function(selectedVal) {
             return SLOTS.map(function(s) {
                 return "<option value='" + s + "'" + (s === selectedVal ? " selected" : "") + ">" + s + "</option>";
+            }).join("");
+        },
+
+        _roomOptions: function(selectedVal) {
+            var rooms = MR_ROOMS.slice();
+            if (selectedVal && rooms.indexOf(selectedVal) === -1) rooms.unshift(selectedVal);
+            return "<option value=''>A definir</option>" + rooms.map(function(r) {
+                return "<option value='" + _esc(r) + "'" + (r === selectedVal ? " selected" : "") + ">" + _esc(r) + "</option>";
             }).join("");
         },
 
@@ -1020,9 +1041,15 @@ sap.ui.define([
                 var sub = chip.dataset.sub;
                 if (sub === "meeting_room") {
                     var pc = that._pendingCreate || {};
+                    var ed = that._popEditing;
+                    var prefill = { responsible: pc.personName || "", sap_participants: pc.personName ? [pc.personName] : [] };
+                    if (ed) Object.assign(prefill, {
+                        editId: ed.id, title: ed.title, description: ed.description,
+                        start_time: ed.start_time.substring(0, 5), end_time: ed.end_time.substring(0, 5),
+                        confirmed: ed.confirmed, invites_sent: ed.invites_sent, registered_system: ed.registered_system
+                    });
                     that._closePopover();
-                    that._openMRDialog(null, pc.slot || "09:00", pc.personId, pc.personName, oModel,
-                        { responsible: pc.personName || "", sap_participants: pc.personName ? [pc.personName] : [] });
+                    that._openMRDialog(null, pc.slot || "09:00", pc.personId, pc.personName, oModel, prefill);
                 } else if (sub === "expert_bar") {
                     that._cascadeStep3Session(slot, personName, oModel, 30, true, true);
                 } else {
@@ -1169,7 +1196,10 @@ sap.ui.define([
             btn.id = "snBtnSave";
             btn.className = "sn-btn primary";
             btn.textContent = "Salvar";
-            btn.addEventListener("click", function() { that._saveCreate(oModel); });
+            btn.addEventListener("click", function() {
+                if (that._popEditing) that._saveEdit(that._popEditing.id, oModel);
+                else that._saveCreate(oModel);
+            });
             document.getElementById("snPopFooter").appendChild(btn);
         },
 
@@ -1198,14 +1228,8 @@ sap.ui.define([
             }).filter(function(id) { return id !== null; });
             if (!personIds.length) { this._showPopoverError("Selecione pelo menos um participante"); return; }
 
-            var keynotes  = oModel.getProperty("/keynotes") || [];
-            var kConflict = this._keynoteConflict(keynotes, start, end);
-            if (kConflict) {
-                this._showPopoverError("Conflito com Keynote \"" + kConflict.title + "\" (" +
-                      kConflict.start_time.substring(0,5) + "–" + kConflict.end_time.substring(0,5) +
-                      "). Horário bloqueado.");
-                return;
-            }
+            var timeError = this._timeError(oModel, start, end);
+            if (timeError) { this._showPopoverError(timeError); return; }
 
             var day = oModel.getProperty("/currentDay") || 1;
             var payload = {
@@ -1376,9 +1400,12 @@ sap.ui.define([
             var personName = person ? person.name : "";
             var that   = this;
 
+            this._popEditing = a;
             // Build cascade popover base
             this._pendingCreate = { slot: slot, personId: a.person_id, personName: personName, day: oModel.getProperty("/currentDay") || 1 };
-            this._popSapTags = (a.sap_participants || []).slice();
+            var rowIds = (oModel.getProperty("/appointments") || [])
+                .filter(function(x) { return x.id === a.id; }).map(function(x) { return x.person_id; });
+            this._popSapTags = people.filter(function(p) { return rowIds.indexOf(p.id) !== -1; }).map(function(p) { return p.name; });
             this._buildCascadePopover(anchorEl, slot, a.person_id, personName, oModel);
 
             this._openPopoverAt(anchorEl, true);
@@ -1403,13 +1430,11 @@ sap.ui.define([
                         that._cascadeStep3OtherLocation(slot, personName, oModel);
                     }
                     that._fillEditFields(a, slot);
-                    that._wireEditSave(a.id, oModel);
                 }, 20);
             } else {
                 that._cascadeStep3Session(slot, personName, oModel, 60);
                 setTimeout(function() {
                     that._fillEditFields(a, slot);
-                    that._wireEditSave(a.id, oModel);
                 }, 20);
             }
         },
@@ -1442,16 +1467,6 @@ sap.ui.define([
             }
         },
 
-        _wireEditSave: function(apptId, oModel) {
-            var that = this;
-            var saveBtn = document.getElementById("snBtnSave");
-            if (saveBtn && saveBtn.parentNode) {
-                var newBtn = saveBtn.cloneNode(true);
-                saveBtn.parentNode.replaceChild(newBtn, saveBtn);
-                newBtn.addEventListener("click", function() { that._saveEdit(apptId, oModel); });
-            }
-        },
-
         _saveEdit: function(apptId, oModel) {
             var title = (document.getElementById("snNewTitle") || {}).value || "";
             if (!title.trim()) { this._showPopoverError("Título obrigatório"); return; }
@@ -1461,18 +1476,28 @@ sap.ui.define([
             var subType  = subChip ? subChip.dataset.sub : null;
             var start    = (document.getElementById("snNewStart") || {}).value || "";
             var end      = (document.getElementById("snNewEnd")   || {}).value || start;
-            var location = (document.getElementById("snNewLoc")   || {}).value || "";
+            var timeError = this._timeError(oModel, start, end);
+            if (timeError) { this._showPopoverError(timeError); return; }
 
-            var payload = { title: title.trim(), type: type, start_time: start, end_time: end, location: location.trim(),
+            var rows     = (oModel.getProperty("/appointments") || []).filter(function(a) { return a.id === apptId; });
+            var existing = rows[0] || {};
+            var people   = oModel.getProperty("/people") || [];
+            var names    = (this._popSapTags || []).slice();
+            var personIds = people.filter(function(p) { return names.indexOf(p.name) !== -1; }).map(function(p) { return p.id; });
+            if (!personIds.length) { this._showPopoverError("Selecione pelo menos um participante"); return; }
+
+            // Só envia campos que estão no formulário, para não apagar os demais
+            var payload = { title: title.trim(), type: type, start_time: start, end_time: end,
                             meeting_type: (type === "meeting" && subType) ? subType : null,
-                            confirmed:    this._ynValue("snConfirmedStrip"),
-                            invites_sent: this._ynValue("snConfirmedStrip") ? this._ynValue("snInvitesStrip") : false };
+                            person_ids: personIds, sap_participants: names };
+            var locEl = document.getElementById("snNewLoc");
+            if (locEl) payload.location = locEl.value.trim();
+            if (document.getElementById("snConfirmedStrip")) {
+                payload.confirmed    = this._ynValue("snConfirmedStrip");
+                payload.invites_sent = payload.confirmed ? this._ynValue("snInvitesStrip") : false;
+            }
             var that = this;
-            // Read person_id from the model (reliable) rather than _pendingCreate (may be null)
-            var appointments = oModel.getProperty("/appointments") || [];
-            var existing = appointments.find(function(a) { return a.id === apptId; });
-            var checkPayload = Object.assign({}, payload, {
-                person_ids: existing ? [existing.person_id] : [],
+            var checkPayload = Object.assign({ location: existing.location }, payload, {
                 day: oModel.getProperty("/currentDay") || 1
             });
             this._checkConflict(checkPayload, apptId).then(function(result) {
@@ -1627,6 +1652,9 @@ sap.ui.define([
                 "    <div class='pop-field'><span class='pop-label'>Fim</span>",
                 "      <select class='pop-select' id='snMRFEnd'>" + this._slotOptions(endSlot) + "</select>",
                 "    </div>",
+                "  </div>",
+                "  <div class='pop-field' style='margin-top:.625rem'><span class='pop-label'>Sala</span>",
+                "    <select class='pop-select' id='snMRFRoom'>" + this._roomOptions(prefill.location) + "</select>",
                 "  </div>",
                 "</div>",
                 // Responsável + Empresa
@@ -2117,7 +2145,7 @@ sap.ui.define([
                 type:                "meeting",
                 start_time:          start,
                 end_time:            end,
-                location:            "",
+                location:            document.getElementById("snMRFRoom").value,
                 meeting_type:        "meeting_room",
                 responsible:         resp,
                 company:             company,
@@ -2296,6 +2324,14 @@ sap.ui.define([
             return (keynotes || []).find(function(k) {
                 return toMin(k.start_time) < eMin && toMin(k.end_time) > sMin;
             }) || null;
+        },
+
+        _timeError: function(oModel, start, end) {
+            if (!start || !end) return "Preencha início e fim.";
+            if (toMin(start) >= toMin(end)) return "Horário de fim deve ser depois do início.";
+            var k = this._keynoteConflict(oModel.getProperty("/keynotes"), start, end);
+            return k ? "Conflito com Keynote \"" + k.title + "\" (" + k.start_time.substring(0,5) + "–" +
+                       k.end_time.substring(0,5) + "). Horário bloqueado." : null;
         },
 
         _checkConflict: function(payload, excludeId) {

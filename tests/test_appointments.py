@@ -84,3 +84,16 @@ def test_start_after_end_rejected(client):
     r = client.post("/api/appointments", json={"person_ids": [pid], "title": "Bad",
                 "type": "meeting", "day": 1, "start_time": "11:00", "end_time": "09:00"})
     assert r.status_code == 400
+
+def test_update_rejects_end_before_start(client):
+    pid = client.post("/api/appointments", json={
+        "person_ids": [_seed(client)[0]], "title": "X", "type": "session",
+        "day": 1, "start_time": "10:00", "end_time": "11:00"}).json["id"]
+    assert client.put(f"/api/appointments/{pid}", json={"start_time": "15:00", "end_time": "11:00"}).status_code == 400
+    assert client.put(f"/api/appointments/{pid}", json={"end_time": "09:00"}).status_code == 400
+    assert client.put(f"/api/appointments/{pid}", json={"end_time": "12:00"}).status_code == 200
+
+def test_keynotes_available_on_new_database(client):
+    r = client.post("/api/keynotes", json={"day": 1, "start_time": "09:00", "end_time": "10:00", "title": "Abertura"})
+    assert r.status_code == 201
+    assert any(k["id"] == r.json["id"] for k in client.get("/api/keynotes?day=1").json)

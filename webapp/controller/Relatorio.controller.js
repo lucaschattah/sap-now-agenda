@@ -48,7 +48,10 @@ sap.ui.define([
                 acceleration_type: data.acceleration_type,
                 opp_id: data.opp_id,
                 client_participants: data.client_participants || [],
-                sap_participants: data.sap_participants || []
+                sap_participants: data.sap_participants || [],
+                confirmed: data.confirmed || false,
+                invites_sent: data.invites_sent || false,
+                registered_system: data.registered_system || false
             });
         },
 

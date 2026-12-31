@@ -64,6 +64,8 @@ def create_app():
         _conn = psycopg2.connect(app.config["DB_URL"])
         _conn.autocommit = True
         _cur = _conn.cursor()
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "db", "migrate_keynotes.sql")) as _f:
+            _cur.execute(_f.read())
         _cur.execute("""
             ALTER TABLE appointments
                 ADD COLUMN IF NOT EXISTS confirmed          BOOLEAN DEFAULT false,

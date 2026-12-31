@@ -182,6 +182,14 @@ def update_appointment(appt_id):
     conn = get_conn()
     try:
         cur = conn.cursor()
+        if "start_time" in fields or "end_time" in fields:
+            cur.execute("SELECT start_time::text, end_time::text FROM appointments WHERE id = %s", (appt_id,))
+            current = cur.fetchone()
+            if current:
+                start = str(fields.get("start_time") or current[0])[:5]
+                end   = str(fields.get("end_time")   or current[1])[:5]
+                if start >= end:
+                    return jsonify({"error": "start_time must be before end_time"}), 400
         if fields:
             set_clause = ", ".join(f"{k} = %s" for k in fields)
             values = list(fields.values()) + [appt_id]
