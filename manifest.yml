@@ -5,7 +5,7 @@ applications:
     buildpacks:
       - python_buildpack
     services:
-      - sap-now-db
+      - agenda-db
     env:
       FLASK_ENV: production
       FLASK_APP: app.py

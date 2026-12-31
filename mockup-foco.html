@@ -120,35 +120,35 @@ table{border-collapse:collapse;table-layout:fixed;background:#fff;font-family:'S
 
 <script>
 const GROUPS = [
-  {name:"SSE",           cls:"sse-h",  members:["Edson T.","Henrique T.","Joao S.","Leonardo D.","Marcos M.","Rafael G."]},
-  {name:"SDE",           cls:"sde-h",  members:["Mariana L.","Munique B.","Sean B."]},
-  {name:"Solution Adv.", cls:"sol-h",  members:["Nicolas P.","Renan M.","Tomas H."]},
-  {name:"CSM",           cls:"csm-h",  members:["Matheus V.","Giovana P.","Leonardo C.","Samara F.","Maira V."]},
-  {name:"Exec. Sponsors",cls:"exec-h", members:["Christian G.","Oscar R.","Ricardo H.","Tonatiuh B."]},
+  {name:"SSE",           cls:"sse-h",  members:["Ana F.","Bruno C.","Carla S.","Diego M.","Eduardo L.","Fernanda R."]},
+  {name:"SDE",           cls:"sde-h",  members:["Gabriela O.","Henrique A.","Isabel T."]},
+  {name:"Solution Adv.", cls:"sol-h",  members:["João P.","Larissa N.","Marcos V."]},
+  {name:"CSM",           cls:"csm-h",  members:["Olívia C.","Paulo E.","Renata L.","Sérgio M.","Tatiana R."]},
+  {name:"Exec. Sponsors",cls:"exec-h", members:["Natalia B.","Pedro K.","Rafael D.","Sofia G."]},
 ];
 const ALL = GROUPS.flatMap(g => g.members.map(n=>({name:n,group:g.name})));
 const HOURS = Array.from({length:11},(_,i)=>{const h=9+i;return(h<10?"0":"")+h+":00"});
 
 const APPTS = [
-  ["Marcos M.",   10,1,   "mr", "Boticário MR"],
-  ["Marcos M.",   14,0.5, "mtg","Sync time"],
-  ["Joao S.",     11,1,   "mr", "TOTVS MR"],
-  ["Joao S.",     15,1,   "mr", "Itaú MR"],
-  ["Henrique T.", 10,0.5, "mtg","Follow-up"],
-  ["Leonardo D.", 13,1,   "int","Alinhamento"],
-  ["Mariana L.",  11,1,   "mr", "Embraer MR"],
-  ["Sean B.",     13,1,   "int","Alinhamento"],
-  ["Munique B.",  10,1,   "mtg","Demo BTP"],
-  ["Nicolas P.",  10,1.5, "mr", "Ambev MR"],
-  ["Renan M.",    14,1,   "mr", "Votorantim MR"],
-  ["Matheus V.",  11,1,   "mtg","QBR Cliente"],
-  ["Giovana P.",  14,1,   "mr", "Vale MR"],
-  ["Leonardo C.", 10,0.5, "int","1:1"],
-  ["Samara F.",   12,1,   "mtg","Check-in"],
-  ["Maira V.",    15,0.5, "int","Follow-up"],
-  ["Christian G.",11,1,   "mr", "Exec Briefing"],
-  ["Ricardo H.",  14,1,   "mr", "C-Level MR"],
-  ["Tonatiuh B.", 10,0.5, "mtg","Strategy"],
+  ["Eduardo L.",   10,1,   "mr", "Aurora Saúde MR"],
+  ["Eduardo L.",   14,0.5, "mtg","Sync time"],
+  ["Carla S.",     11,1,   "mr", "Nova Varejo MR"],
+  ["Carla S.",     15,1,   "mr", "Porto Claro MR"],
+  ["Bruno C.", 10,0.5, "mtg","Follow-up"],
+  ["Diego M.", 13,1,   "int","Alinhamento"],
+  ["Gabriela O.",  11,1,   "mr", "Atlas Logística MR"],
+  ["Isabel T.",     13,1,   "int","Alinhamento"],
+  ["Henrique A.",  10,1,   "mtg","Demo BTP"],
+  ["João P.",  10,1.5, "mr", "Acme Alimentos MR"],
+  ["Larissa N.",    14,1,   "mr", "Delta Papel MR"],
+  ["Olívia C.",  11,1,   "mtg","QBR Cliente"],
+  ["Paulo E.",  14,1,   "mr", "Horizonte MR"],
+  ["Renata L.", 10,0.5, "int","1:1"],
+  ["Sérgio M.",   12,1,   "mtg","Check-in"],
+  ["Tatiana R.",    15,0.5, "int","Follow-up"],
+  ["Natalia B.",11,1,   "mr", "Exec Briefing"],
+  ["Rafael D.",  14,1,   "mr", "C-Level MR"],
+  ["Sofia G.", 10,0.5, "mtg","Strategy"],
 ];
 
 function apptsByHour(){

@@ -43,10 +43,10 @@ sap.ui.define([
 
     // SAP participants for Meeting Room Smart Input
     var SAP_PARTICIPANTS = [
-        { group: "SSE",            members: ["Edson T.", "Henrique T.", "Joao S.", "Leonardo D.", "Marcos M.", "Rafael G."] },
-        { group: "SDE",            members: ["Mariana L.", "Munique B.", "Sean B."] },
-        { group: "Solution Adv.",  members: ["Nicolas P.", "Renan M.", "Tomas H."] },
-        { group: "Exec. Sponsors", members: ["Christian G.", "Oscar R.", "Ricardo H.", "Tonatiuh B."] }
+        { group: "SSE",            members: ["Ana F.", "Bruno C.", "Carla S.", "Diego M.", "Eduardo L.", "Fernanda R."] },
+        { group: "SDE",            members: ["Gabriela O.", "Henrique A.", "Isabel T."] },
+        { group: "Solution Adv.",  members: ["João P.", "Larissa N.", "Marcos V."] },
+        { group: "Exec. Sponsors", members: ["Natalia B.", "Pedro K.", "Rafael D.", "Sofia G."] }
     ];
 
     // SAP Now Brazil 2026 — available rooms
@@ -1641,7 +1641,7 @@ sap.ui.define([
                 "      <div class='mr-error-msg' id='snMRFRespErr'></div>",
                 "    </div>",
                 "    <div class='pop-field'><span class='pop-label'>Empresa do Cliente *</span>",
-                "      <input class='pop-input' id='snMRFCompany' value='" + _esc(prefill.company || "") + "' placeholder='Ex.: Grupo Boticário'/>",
+                "      <input class='pop-input' id='snMRFCompany' value='" + _esc(prefill.company || "") + "' placeholder='Ex.: Aurora Saúde'/>",
                 "      <div class='mr-error-msg' id='snMRFCompanyErr'></div>",
                 "    </div>",
                 "  </div>",

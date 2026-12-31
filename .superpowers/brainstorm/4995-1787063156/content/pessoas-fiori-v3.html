@@ -232,7 +232,7 @@
   <div class="pop-header">
     <div>
       <div class="pop-title" id="popCreateTitle">Novo Compromisso</div>
-      <div class="pop-subtitle" id="popCreateSub">09:00 · Edson T.</div>
+      <div class="pop-subtitle" id="popCreateSub">09:00 · Ana F.</div>
     </div>
     <button class="pop-close" onclick="closePopover()">✕</button>
   </div>
@@ -275,8 +275,8 @@
 <div class="popover" id="popView">
   <div class="pop-header">
     <div>
-      <div class="pop-title" id="popViewTitle">Meeting SAP HQ</div>
-      <div class="pop-subtitle" id="popViewSub">Edson T. · 10:00 – 11:00</div>
+      <div class="pop-title" id="popViewTitle">Meeting escritório</div>
+      <div class="pop-subtitle" id="popViewSub">Ana F. · 10:00 – 11:00</div>
     </div>
     <button class="pop-close" onclick="closePopover()">✕</button>
   </div>
@@ -293,9 +293,9 @@
 
 <script>
 const GROUPS = [
-  { name:"SSE",  cls:"sse",  people:["Edson T.","Henrique T.","Joao S.","Leonardo D.","Marcos M.","Rafael G."] },
-  { name:"SDE",  cls:"sde",  people:["Mariana L.","Munique B.","Sean B.","Nicolas P.","Tomas H."] },
-  { name:"Exec. Sponsors", cls:"exec", people:["Christian G.","Oscar R.","Ricardo H.","Tonatiuh B."] }
+  { name:"SSE",  cls:"sse",  people:["Ana F.","Bruno C.","Carla S.","Diego M.","Eduardo L.","Fernanda R."] },
+  { name:"SDE",  cls:"sde",  people:["Gabriela O.","Henrique A.","Isabel T.","João P.","Marcos V."] },
+  { name:"Exec. Sponsors", cls:"exec", people:["Natalia B.","Pedro K.","Rafael D.","Sofia G."] }
 ];
 const ALL_PEOPLE = GROUPS.flatMap(g => g.people);
 const N = ALL_PEOPLE.length;
@@ -306,11 +306,11 @@ let idx=0;
 GROUPS.forEach((g,gi) => { idx+=g.people.length; if(gi<GROUPS.length-1) GROUP_ENDS.add(idx-1); });
 
 const APPTS = [
-  [0,2,2,"Meeting SAP HQ","meeting","MR-02"],
+  [0,2,2,"Meeting escritório","meeting","MR-02"],
   [0,8,4,"Keynote Demo","session","Auditório A"],
   [1,0,3,"Workshop SPICED","internal","Sala 4"],
   [1,10,2,"1:1 Cliente","meeting","MR-05"],
-  [2,4,6,"Sessão BTM","session","Sala Principal"],
+  [2,4,6,"Sessão de IA","session","Sala Principal"],
   [3,1,2,"Prep deck","internal",""],
   [3,6,3,"Expert Bar EB-04","meeting","EB-04"],
   [4,0,8,"LeanIX Track","session","Sala B"],
@@ -322,7 +322,7 @@ const APPTS = [
   [7,6,5,"Customer Workshop","session","Sala D"],
   [8,4,3,"Cliente call","meeting","MR-01"],
   [9,1,6,"Tricentis Track","session","Sala E"],
-  [10,2,2,"Sync Ricardo","internal",""],
+  [10,2,2,"Sync Rafael","internal",""],
   [11,0,3,"Exec briefing","meeting","MR-07"],
   [11,7,4,"Keynote stage","session","Auditório A"],
   [12,2,2,"Sponsor meeting","meeting","MR-08"],

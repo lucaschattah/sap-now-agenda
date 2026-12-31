@@ -4,9 +4,9 @@ def _seed(client):
     conn = psycopg2.connect(os.environ["DATABASE_URL"])
     conn.autocommit = True
     cur = conn.cursor()
-    cur.execute("INSERT INTO people (name, role_group) VALUES ('Edson T.', 'SSE') RETURNING id")
+    cur.execute("INSERT INTO people (name, role_group) VALUES ('Ana F.', 'SSE') RETURNING id")
     pid1 = cur.fetchone()[0]
-    cur.execute("INSERT INTO people (name, role_group) VALUES ('Ricardo H.', 'Exec. Sponsors') RETURNING id")
+    cur.execute("INSERT INTO people (name, role_group) VALUES ('Rafael D.', 'Exec. Sponsors') RETURNING id")
     pid2 = cur.fetchone()[0]
     conn.close()
     return pid1, pid2
@@ -19,12 +19,12 @@ def test_get_appointments_empty(client):
 def test_create_appointment_single_person(client):
     pid, _ = _seed(client)
     r = client.post("/api/appointments", json={
-        "person_ids": [pid], "title": "Igua Saneamento", "type": "meeting",
+        "person_ids": [pid], "title": "Horizonte Energia", "type": "meeting",
         "day": 1, "start_time": "11:20", "end_time": "12:20", "location": "MR-01"
     })
     assert r.status_code == 201
     assert r.json["id"] is not None
-    assert r.json["title"] == "Igua Saneamento"
+    assert r.json["title"] == "Horizonte Energia"
     assert r.json["person_id"] == pid
     assert pid in r.json["participants"]
 

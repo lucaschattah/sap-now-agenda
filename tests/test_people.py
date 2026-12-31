@@ -13,18 +13,18 @@ def test_get_people_empty(client):
     assert r.json == []
 
 def test_get_people_returns_all(client):
-    _insert_person("Edson T.", "SSE")
-    _insert_person("Mariana L.", "SDE")
+    _insert_person("Ana F.", "SSE")
+    _insert_person("Gabriela O.", "SDE")
     r = client.get("/api/people")
     assert r.status_code == 200
     assert len(r.json) == 2
     names = [p["name"] for p in r.json]
-    assert "Edson T." in names
+    assert "Ana F." in names
 
 def test_get_people_grouped_by_role(client):
-    _insert_person("Edson T.", "SSE")
-    _insert_person("Mariana L.", "SDE")
-    _insert_person("Christian G.", "Exec. Sponsors")
+    _insert_person("Ana F.", "SSE")
+    _insert_person("Gabriela O.", "SDE")
+    _insert_person("Natalia B.", "Exec. Sponsors")
     r = client.get("/api/people")
     groups = {p["role_group"] for p in r.json}
     assert groups == {"SSE", "SDE", "Exec. Sponsors"}

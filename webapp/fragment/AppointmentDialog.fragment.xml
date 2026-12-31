@@ -28,7 +28,7 @@
                     </MultiComboBox>
 
                     <Label text="Título *"/>
-                    <Input id="inputTitle" value="{dialog>/title_field}" placeholder="Ex: Reunião Petrobras"/>
+                    <Input id="inputTitle" value="{dialog>/title_field}" placeholder="Ex: Reunião Horizonte Energia"/>
 
                     <Label text="Tipo"/>
                     <Select id="selType" selectedKey="{dialog>/type}" change=".onTypeChange">
